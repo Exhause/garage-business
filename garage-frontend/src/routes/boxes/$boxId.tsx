@@ -106,7 +106,7 @@ function BoxDetailPage() {
   const carsForSelect =
     availableCars?.map((car) => ({
       value: car.id.toString(),
-      label: `${car.brandName} - ${car.clientFullName}`,
+      label: `Авто #${car.id} ${car.brandName} - ${car.clientFullName}`,
     })) || [];
 
   const brandsForAdd =

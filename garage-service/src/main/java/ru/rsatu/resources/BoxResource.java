@@ -9,6 +9,9 @@ import ru.rsatu.entities.Box;
 import ru.rsatu.entities.BoxSpecializationBrand;
 import ru.rsatu.services.BoxService;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -64,5 +67,19 @@ public class BoxResource {
     @Path("/occupied-with-prices")
     public List<OccupiedBoxDto> getOccupiedWithPrices() {
         return boxService.getOccupiedWithPrices();
+    }
+
+    @GET
+    @Path("/html")
+    @Produces(MediaType.APPLICATION_OCTET_STREAM)
+    public Response getHtmlReport() {
+        String htmlReport = boxService.getHtmlReport();
+        byte[] byteString = htmlReport.getBytes(StandardCharsets.UTF_8);
+        InputStream inputStream = new ByteArrayInputStream(byteString);
+
+        return Response.ok(inputStream)
+                .header("Content-Disposition", "attachment; filename=\"report.html\"")
+                .header("Content-Length", byteString.length)
+                .build();
     }
 }

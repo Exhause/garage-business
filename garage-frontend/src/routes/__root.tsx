@@ -2,6 +2,7 @@ import { Outlet, createRootRoute } from "@tanstack/react-router";
 import { AppShell, Burger, Group, Title } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { Navigation } from "../Navigation";
+import { ReportButton } from "../ReportButton";
 
 export const Route = createRootRoute({
   component: RootLayout,
@@ -26,6 +27,7 @@ function RootLayout() {
           <Title order={3} c="blue.8">
             Гаражный Бизнес
           </Title>
+          <ReportButton />
         </Group>
       </AppShell.Header>
 

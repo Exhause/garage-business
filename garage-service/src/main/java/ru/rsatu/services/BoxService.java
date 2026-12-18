@@ -5,7 +5,6 @@ import ru.rsatu.dto.BoxDto;
 import ru.rsatu.dto.BrandDto;
 import ru.rsatu.dto.OccupiedBoxDto;
 import ru.rsatu.dto.BoxFullDto;
-import ru.rsatu.dto.BrandDto;
 import ru.rsatu.dto.RentInfoDto;
 import ru.rsatu.entities.*;
 
@@ -113,5 +112,101 @@ public class BoxService {
                                 "FROM BoxStorageCar bsc",
                         OccupiedBoxDto.class)
                 .getResultList();
+    }
+
+    public String getHtmlReport() {
+        List<Object[]> results = Box.getEntityManager().createQuery(
+                "SELECT b.name, COUNT(bsc.car.id) " +
+                        "FROM BoxStorageCar bsc " +
+                        "JOIN bsc.car c " +
+                        "JOIN c.brand b " +
+                        "GROUP BY b.name " +
+                        "ORDER BY COUNT(bsc.car.id) DESC",
+                Object[].class
+        ).setMaxResults(5).getResultList();
+
+        long total = results.stream().mapToLong(row -> (Long) row[1]).sum();
+
+        StringBuilder html = new StringBuilder();
+        html.append("<!doctype html>\n")
+                .append("<html lang=\"en\">\n")
+                .append("  <head>\n")
+                .append("    <meta charset=\"UTF-8\" />\n")
+                .append("    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n")
+                .append("    <title>Top 5 Brands Report</title>\n")
+                .append("  </head>\n")
+                .append("  <body>\n")
+                .append("    <h1>Top 5 Most Used Brands</h1>\n")
+                .append("    <svg viewBox=\"0 0 400 400\" width=\"400\" height=\"400\">\n");
+
+        String[] colors = {"#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#9966FF"};
+        double currentAngle = 0;
+        int i = 0;
+
+        for (Object[] row : results) {
+            String brandName = (String) row[0];
+            long count = (Long) row[1];
+            double percentage = (count * 100.0) / total;
+            double sliceAngle = (count * 360.0) / total;
+
+            double startAngle = currentAngle;
+            double endAngle = currentAngle + sliceAngle;
+            currentAngle = endAngle;
+
+            double startRad = Math.toRadians(startAngle);
+            double endRad = Math.toRadians(endAngle);
+
+            double x1 = 200 + 150 * Math.cos(startRad);
+            double y1 = 200 + 150 * Math.sin(startRad);
+            double x2 = 200 + 150 * Math.cos(endRad);
+            double y2 = 200 + 150 * Math.sin(endRad);
+
+            int largeArc = sliceAngle > 180 ? 1 : 0;
+
+            html.append("      <path d=\"M200,200 L")
+                    .append(String.format("%.2f", x1)).append(",")
+                    .append(String.format("%.2f", y1)).append(" A150,150 0 ")
+                    .append(largeArc).append(",1 ")
+                    .append(String.format("%.2f", x2)).append(",")
+                    .append(String.format("%.2f", y2)).append(" Z\" ")
+                    .append("fill=\"").append(colors[i]).append("\" />\n");
+
+            double midAngle = Math.toRadians(startAngle + sliceAngle / 2);
+            double labelX = 200 + 110 * Math.cos(midAngle);
+            double labelY = 200 + 110 * Math.sin(midAngle);
+
+            html.append("      <text x=\"").append(String.format("%.2f", labelX))
+                    .append("\" y=\"").append(String.format("%.2f", labelY))
+                    .append("\" text-anchor=\"middle\" dominant-baseline=\"middle\" ")
+                    .append("font-size=\"10\" fill=\"white\">")
+                    .append(String.format("%.1f", percentage)).append("%</text>\n");
+
+            i++;
+        }
+
+        html.append("    </svg>\n")
+                .append("    <table>\n")
+                .append("      <tr><th>Brand</th><th>Usage Count</th><th>Percentage</th></tr>\n");
+
+        i = 0;
+        for (Object[] row : results) {
+            String brandName = (String) row[0];
+            long count = (Long) row[1];
+            double percentage = (count * 100.0) / total;
+
+            html.append("      <tr>")
+                    .append("<td><span style=\"display:inline-block;width:12px;height:12px;background:")
+                    .append(colors[i]).append(";\"></span> ").append(brandName).append("</td>")
+                    .append("<td>").append(count).append("</td>")
+                    .append("<td>").append(String.format("%.1f", percentage)).append("%</td>")
+                    .append("</tr>\n");
+            i++;
+        }
+
+        html.append("    </table>\n")
+                .append("  </body>\n")
+                .append("</html>");
+
+        return html.toString();
     }
 }
