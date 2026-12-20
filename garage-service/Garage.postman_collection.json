@@ -1,0 +1,114 @@
+{
+  "info": {
+    "name": "Garage regression",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "date",
+      "value": "2027-01-10"
+    }
+  ],
+  "item": [
+    {
+      "name": "Свободные боксы",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/boxes/free"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Содержимое ответа\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.be.an(\"array\");",
+              "  pm.expect(data.every(Number.isInteger)).to.be.true;",
+              "});",
+              "console.log(pm.info.requestName, pm.response.responseTime);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Клиенты",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/clients/with-cars"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Содержимое ответа\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.be.an(\"array\");",
+              "  pm.expect(data.every(c => Array.isArray(c.ownedCars))).to.be.true;",
+              "});",
+              "console.log(pm.info.requestName, pm.response.responseTime);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Срок аренды",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/clients/with-cars/rent-ends-by-date?date={{date}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Содержимое ответа\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.be.an(\"array\");",
+              "  pm.expect(data.every(c => c.ownedCars.length && c.ownedCars.every(a => a.endDate <= pm.variables.get('date')))).to.be.true;",
+              "});",
+              "console.log(pm.info.requestName, pm.response.responseTime);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Марки",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/brands"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Содержимое ответа\", () => {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data).to.be.an(\"array\");",
+              "  pm.expect(data.every(b => b.id && b.name)).to.be.true;",
+              "});",
+              "console.log(pm.info.requestName, pm.response.responseTime);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

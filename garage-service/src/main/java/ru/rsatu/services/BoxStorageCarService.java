@@ -44,7 +44,11 @@ public class BoxStorageCarService {
     public void multiplyPrices(BigDecimal factor) {
         List<BoxStorageCar> boxStorageCars = BoxStorageCar.listAll();
         for (BoxStorageCar bsc : boxStorageCars) {
-            bsc.pricePerDay = bsc.pricePerDay.multiply(factor).setScale(2, RoundingMode.HALF_EVEN);
+            bsc.pricePerDay = scaledPrice(bsc.pricePerDay, factor);
         }
+    }
+
+    static BigDecimal scaledPrice(BigDecimal price, BigDecimal factor) {
+        return price.multiply(factor).setScale(2, RoundingMode.HALF_EVEN);
     }
 }
